@@ -25,11 +25,7 @@
         place-items: center;
         color: var(--ink);
         font-family: "Nunito", sans-serif;
-        background:
-          radial-gradient(circle at 12% 18%, #fff7c8 0 42px, transparent 43px),
-          radial-gradient(circle at 88% 14%, #d8f8ff 0 58px, transparent 59px),
-          radial-gradient(circle at 82% 82%, #ffe0ea 0 72px, transparent 73px),
-          linear-gradient(145deg, #f8fbff, #fff6fb 48%, #f3fff8);
+        background: url("/Users/Enoch/Downloads/doraFly.jpg") center / cover no-repeat;
       }
       main {
         width: min(880px, calc(100% - 28px));
@@ -123,20 +119,6 @@
         background: #ffe8c4;
       }
       .answer-card { display: grid; align-content: center; background: linear-gradient(160deg, #fff8ef, #f7fff9); }
-      .numeric {
-        min-height: 72px;
-        display: grid;
-        place-items: center;
-        margin: 0 0 14px;
-        padding: 12px;
-        border-radius: 22px;
-        color: #6d4d08;
-        background: #ffe56a;
-        box-shadow: 0 6px 0 #f3c63a;
-        font-family: "Baloo 2", cursive;
-        font-size: clamp(34px, 5vw, 54px);
-        overflow-wrap: anywhere;
-      }
       #listen {
         justify-self: start;
         margin-top: 14px;
@@ -229,13 +211,12 @@
               <div class="guide">
                 <p id="guide-brackets">Brackets: say “open bracket” before a group and “close bracket” after it. Example: “open bracket three plus four close bracket times two”.</p>
                 <p id="guide-numbers">Numbers: use words or digits, such as “twenty five” or “25”.</p>
-                <p id="guide-operations">Operations: use plus, minus, times, divided by, squared, cubed, and “to the power”.</p>
-                <p id="guide-more">Also supported: square root of, half of, one third, quarter of, and percent of.</p>
+                <p id="guide-operations">Operations: use plus, minus, times, divided by, squared, cubed, and “to the power of”.</p>
+                <p id="guide-more">Also supported: square root of, half of, quarter of, and percent of.</p>
               </div>
             </details>
           </div>
           <div class="panel answer-card" aria-live="polite">
-            <div class="numeric" id="numeric">9</div>
             <h2 id="result-label">The maths</h2>
             <div class="notation" id="notation">2² + 5</div>
             <p class="plain" id="plain">The answer is nine.</p>
@@ -256,13 +237,11 @@
       const SCALES = { hundred: 100, thousand: 1000, million: 1_000_000, billion: 1_000_000_000, trillion: 1_000_000_000_000 };
       const PHRASES = [
         ["square root of", "SQRT"], ["square root", "SQRT"], ["percent of", "PERCENT_OF"], ["percent", "PERCENT"],
-        ["divided by", "/"], ["divided into", "DIVIDED_INTO"], ["multiplied by", "*"], ["to the power of", "^"], ["to the power", "^"],
+        ["divided by", "/"], ["divided into", "DIVIDED_INTO"], ["multiplied by", "*"], ["to the power of", "^"],
         ["open bracket", "("], ["close bracket", ")"], ["open parenthesis", "("], ["close parenthesis", ")"],
         ["squared", "SQUARED"], ["cubed", "CUBED"], ["times", "*"], ["plus", "+"], ["minus", "-"], ["over", "/"],
         ["add", "+"], ["subtract", "-"], ["multiply", "*"], ["divide", "/"], ["mod", "%"], ["modulo", "%"],
-        ["one half", "ONE_HALF"], ["one third", "ONE_THIRD"], ["one quarter", "ONE_QUARTER"], ["one fourth", "ONE_FOURTH"],
-        ["halves", "HALVES"], ["thirds", "THIRDS"], ["quarters", "QUARTERS"], ["fourths", "FOURTHS"],
-        ["half", "HALF"], ["third", "THIRD"], ["quarter", "QUARTER"], ["fourth", "FOURTH"], ["pi", "PI"], ["of", "OF"], ["and", "+"],
+        ["half", "HALF"], ["quarter", "QUARTER"], ["pi", "PI"], ["of", "OF"], ["and", "+"],
       ].sort((a, b) => b[0].length - a[0].length);
       const COPY = {
         en: {
@@ -273,8 +252,8 @@
           guideTitle: "How to write a sum",
           guideBrackets: "Brackets: say “open bracket” before a group and “close bracket” after it. Example: “open bracket three plus four close bracket times two”.",
           guideNumbers: "Numbers: use words or digits, such as “twenty five” or “25”.",
-          guideOperations: "Operations: use plus, minus, times, divided by, squared, cubed, and “to the power”.",
-          guideMore: "Also supported: square root of, half of, one third, quarter of, and percent of.",
+          guideOperations: "Operations: use plus, minus, times, divided by, squared, cubed, and “to the power of”.",
+          guideMore: "Also supported: square root of, half of, quarter of, and percent of.",
         },
         fr: {
           title: "Sommes de conte", subtitle: "Écrivez un calcul en anglais, et je le transformerai en maths.",
@@ -284,8 +263,8 @@
           guideTitle: "Comment écrire un calcul",
           guideBrackets: "Parenthèses : dites “open bracket” avant un groupe et “close bracket” après. Exemple : “open bracket three plus four close bracket times two”.",
           guideNumbers: "Nombres : utilisez des mots ou des chiffres, comme “twenty five” ou “25”.",
-          guideOperations: "Opérations : utilisez plus, minus, times, divided by, squared, cubed et “to the power”.",
-          guideMore: "Également pris en charge : square root of, half of, one third, quarter of et percent of.",
+          guideOperations: "Opérations : utilisez plus, minus, times, divided by, squared, cubed et “to the power of”.",
+          guideMore: "Également pris en charge : square root of, half of, quarter of et percent of.",
         },
         "zh-Hant": {
           title: "故事算術", subtitle: "請用英文輸入算式，我會把它變成數學符號。",
@@ -295,8 +274,8 @@
           guideTitle: "如何書寫算式",
           guideBrackets: "括號：在一組數字前說 “open bracket”，在其後說 “close bracket”。例如：“open bracket three plus four close bracket times two”。",
           guideNumbers: "數字：可用英文單字或數字，例如 “twenty five” 或 “25”。",
-          guideOperations: "運算：使用 plus、minus、times、divided by、squared、cubed，以及 “to the power”。",
-          guideMore: "也支援：square root of、half of、one third、quarter of 和 percent of。",
+          guideOperations: "運算：使用 plus、minus、times、divided by、squared、cubed，以及 “to the power of”。",
+          guideMore: "也支援：square root of、half of、quarter of 和 percent of。",
         },
       };
       const EN_SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
@@ -307,7 +286,6 @@
       const state = { lang: "en", last: null };
       const VOICES = { en: ["en-GB", "en-US"], fr: ["fr-FR", "fr-CA"], "zh-Hant": ["zh-TW", "zh-HK"] };
       const expression = document.querySelector("#expression");
-      const numeric = document.querySelector("#numeric");
       const notation = document.querySelector("#notation");
       const plain = document.querySelector("#plain");
 
@@ -351,13 +329,11 @@
           render(state.last, true);
         } catch {
           state.last = null;
-          numeric.textContent = "?";
           notation.textContent = "?";
           renderText(COPY[state.lang].invalid, true, true);
         }
       }
       function render(result, shouldSpeak = false) {
-        numeric.textContent = formatAnswer(result.value);
         notation.textContent = result.notation;
         plain.classList.remove("error");
         plain.textContent = COPY[state.lang].answer(spellNumber(result.value, state.lang));
@@ -418,11 +394,6 @@
         return output;
       }
       function isNumberWord(token) { return UNITS[token] !== undefined || SCALES[token] !== undefined; }
-      const FRACTIONS = { HALF: [2, false], HALVES: [2, true], ONE_HALF: [2, false], THIRD: [3, false], THIRDS: [3, true], ONE_THIRD: [3, false], QUARTER: [4, false], QUARTERS: [4, true], ONE_QUARTER: [4, false], FOURTH: [4, false], FOURTHS: [4, true], ONE_FOURTH: [4, false] };
-      function fraction(token) {
-        const [denominator, plural] = FRACTIONS[token];
-        return token.startsWith("ONE_") || plural ? ["1", "/", String(denominator)] : ["1", "/", String(denominator), "*"];
-      }
 
       class Parser {
         constructor(tokens) { this.tokens = this.arrange(tokens); this.index = 0; }
@@ -432,14 +403,14 @@
           tokens.forEach((token, index) => {
             const previous = output.at(-1);
             if (token === "OF" && (previous === ")" || previous === "SQUARED" || previous === "CUBED" || isValue(previous))) output.push("*");
-            else if (FRACTIONS[token]) {
+            else if (token === "HALF" || token === "QUARTER") {
               if (isValue(previous) || previous === ")") output.push("*");
-              output.push(...fraction(token));
+              output.push(token === "HALF" ? "0.5" : "0.25", "*");
             } else if (token === "PERCENT_OF") output.push("PERCENT", "*");
             else if (token === "SQRT" && isValue(previous)) output.push("*", token);
             else output.push(token);
           });
-          return output.filter((token) => token !== "OF").flatMap((token, index, list) => token === "1" && index > 0 && isValue(list[index - 1]) && list[index + 1] === "/" ? [] : token);
+          return output.filter((token) => token !== "OF");
         }
         expression() { return this.binary(this.term.bind(this), ["+", "-"]); }
         term() { return this.binary(this.power.bind(this), ["*", "/", "%", "DIVIDED_INTO"]); }
@@ -515,10 +486,6 @@
         const text = `${format(node.left, precedence)}${symbol}${format(node.right, precedence + 1)}`;
         return parent > precedence ? `(${text})` : text;
       }
-      function formatAnswer(value) {
-        const rounded = Math.round(value * 1e10) / 1e10;
-        return Number.isInteger(rounded) ? String(rounded) : rounded.toLocaleString("en-US", { maximumFractionDigits: 10 });
-      }
       function formatLiteral(value) {
         if (Math.abs(value - Math.PI) < 1e-12) return "π";
         const rounded = Math.round(value * 1e10) / 1e10;
@@ -565,19 +532,17 @@
         return parts.join(" ");
       }
       function frenchChunk(number) {
-        if (number < 17) return FR_SMALL[number];
-        if (number < 20) return `dix-${FR_SMALL[number - 10]}`;
-        if (number < 70) return frenchTens(Math.floor(number / 10), number % 10);
-        if (number < 80) return frenchTens(6, number - 60);
+        if (number < 20) return FR_SMALL[number];
+        if (number < 70) return frenchTens(number, Math.floor(number / 10), number % 10);
+        if (number < 80) return frenchTens(number, 6, number - 60);
         if (number === 80) return "quatre-vingts";
-        return frenchTens(8, number - 80);
+        return frenchTens(number, 8, number - 80).replace("quatre-vingt-", "quatre-vingt-");
       }
-      function frenchTens(ten, unit) {
+      function frenchTens(number, ten, unit) {
         const base = FR_TENS[ten];
         if (!unit) return base;
-        if (unit === 1 && ten < 7) return `${base} et un`;
-        const ending = unit < 17 ? FR_SMALL[unit] : frenchChunk(unit);
-        return `${base}-${ending}`;
+        if (unit === 1 && ten !== 8 && ten !== 9) return `${base} et un`;
+        return `${base}-${FR_SMALL[unit]}`;
       }
       function chinese(value) {
         const digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
