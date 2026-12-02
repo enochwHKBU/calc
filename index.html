@@ -1,41 +1,655 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Drillion · a Krillion.io-inspired game with customisable topics</title>
-<meta name="description" content="Drillion is a Krillion.io-inspired dive game with customisable topics. Name rare answers to sink deeper.">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<div class="sea" aria-hidden="true">
-  <div class="rays"></div>
-  <div id="bubbles"></div>
-  <div class="fish f1">🐠</div><div class="fish f2">🐟</div><div class="fish f3">🐡</div>
-  <div class="floor"><span>🌿</span><span>🪸</span><span>🐚</span><span>🌿</span><span>🦀</span><span>🪸</span><span>⭐</span><span>🌿</span></div>
-</div>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Storybook Sums</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --ink: #4d4a68;
+        --deep: #625c83;
+        --pink: #ffb3c7;
+        --mint: #b8f2d0;
+        --lemon: #ffe6a7;
+        --sky: #b9e3ff;
+        --lilac: #e5d4ff;
+      }
+      * { box-sizing: border-box; }
+      body {
+        min-height: 100vh;
+        margin: 0;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        font-family: "Nunito", sans-serif;
+        background:
+          radial-gradient(circle at 12% 18%, #fff7c8 0 42px, transparent 43px),
+          radial-gradient(circle at 88% 14%, #d8f8ff 0 58px, transparent 59px),
+          radial-gradient(circle at 82% 82%, #ffe0ea 0 72px, transparent 73px),
+          linear-gradient(145deg, #f8fbff, #fff6fb 48%, #f3fff8);
+      }
+      main {
+        width: min(880px, calc(100% - 28px));
+        margin: 24px 0;
+      }
+      .stage {
+        position: relative;
+        overflow: hidden;
+        padding: clamp(22px, 4vw, 42px);
+        border: 5px solid #fff;
+        border-radius: 38px;
+        background: rgba(255, 255, 255, 0.74);
+        box-shadow: 0 18px 0 #eadcff, 0 28px 55px rgba(128, 107, 173, 0.18);
+      }
+      .blob {
+        position: absolute;
+        z-index: 0;
+        border-radius: 50%;
+      }
+      .blob.one { width: 150px; height: 120px; right: -35px; top: -28px; background: var(--lemon); transform: rotate(18deg); }
+      .blob.two { width: 180px; height: 130px; left: -55px; bottom: -42px; background: var(--mint); }
+      header, section, footer { position: relative; z-index: 1; }
+      header { display: flex; justify-content: space-between; gap: 18px; align-items: flex-start; }
+      h1, h2 { margin: 0; font-family: "Baloo 2", cursive; line-height: 0.95; }
+      h1 { font-size: clamp(42px, 7vw, 72px); color: #7466b8; }
+      h2 { font-size: clamp(24px, 3vw, 34px); }
+      .subtitle { max-width: 520px; margin: 8px 0 0; font-size: 17px; font-weight: 800; color: var(--deep); }
+      .languages { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+      .languages button, .examples button, #solve {
+        border: 0;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+        transition: transform 0.15s ease;
+      }
+      .languages button, .examples button { padding: 10px 13px; border-radius: 999px; color: #5d527c; background: #fff; }
+      .languages button.active { color: #fff; background: #8f7de2; box-shadow: 0 5px 0 #d8cdf8; }
+      .languages button:hover, .examples button:hover, #solve:hover { transform: translateY(-2px); }
+      .calculator { display: grid; grid-template-columns: 1.4fr 0.8fr; gap: 18px; margin-top: 28px; }
+      .panel {
+        padding: 22px;
+        border-radius: 30px;
+        background: #fff;
+        box-shadow: inset 0 0 0 4px #fff6fb;
+      }
+      .entry { background: linear-gradient(180deg, #fff, #f8f4ff); }
+      label { display: block; margin-bottom: 8px; font-weight: 800; }
+      textarea {
+        width: 100%;
+        min-height: 112px;
+        resize: vertical;
+        border: 4px solid #efe7ff;
+        border-radius: 22px;
+        padding: 16px;
+        color: var(--ink);
+        font: 800 20px/1.35 "Nunito", sans-serif;
+        outline: none;
+        background: #fffdfb;
+      }
+      textarea:focus { border-color: #c9b7ff; }
+      .controls { display: flex; justify-content: space-between; gap: 12px; align-items: center; margin-top: 14px; }
+      #solve {
+        padding: 13px 22px;
+        border-radius: 18px;
+        color: #684b18;
+        background: var(--lemon);
+        box-shadow: 0 6px 0 #f3cc74;
+      }
+      .examples { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+      .examples button { background: var(--sky); }
+      details {
+        margin-top: 16px;
+        border-radius: 22px;
+        background: #fffdf5;
+        box-shadow: inset 0 0 0 4px #fff3c9;
+      }
+      summary {
+        padding: 13px 16px;
+        cursor: pointer;
+        font-weight: 800;
+        list-style: none;
+      }
+      summary::-webkit-details-marker { display: none; }
+      summary::before { content: "▾ "; color: #8f7de2; }
+      details:not([open]) summary::before { content: "▸ "; }
+      .guide { display: grid; gap: 8px; padding: 0 16px 16px; }
+      .guide p { margin: 0; font-weight: 800; line-height: 1.4; word-break: keep-all; }
+      .guide p:first-child {
+        padding: 10px 12px;
+        border-radius: 16px;
+        background: #ffe8c4;
+      }
+      .answer-card { display: grid; align-content: center; background: linear-gradient(160deg, #fff8ef, #f7fff9); }
+      .numeric {
+        min-height: 72px;
+        display: grid;
+        place-items: center;
+        margin: 0 0 14px;
+        padding: 12px;
+        border-radius: 22px;
+        color: #6d4d08;
+        background: #ffe56a;
+        box-shadow: 0 6px 0 #f3c63a;
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(34px, 5vw, 54px);
+        overflow-wrap: anywhere;
+      }
+      #listen {
+        justify-self: start;
+        margin-top: 14px;
+        border: 0;
+        border-radius: 999px;
+        padding: 9px 14px;
+        color: #5d527c;
+        background: var(--mint);
+        box-shadow: 0 4px 0 #93dfb4;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 800;
+      }
+      #listen:disabled { cursor: not-allowed; opacity: 0.55; }
+      .notation {
+        min-height: 76px;
+        display: grid;
+        place-items: center;
+        margin: 12px 0;
+        border-radius: 22px;
+        color: #5d4d90;
+        background: var(--lilac);
+        font-family: "Baloo 2", cursive;
+        font-size: clamp(30px, 4vw, 46px);
+        overflow-wrap: anywhere;
+      }
+      .plain { margin: 0; font-size: 21px; font-weight: 800; line-height: 1.35; word-break: keep-all; }
+      .error { color: #a25672; }
+      .mascot { margin-top: 16px; display: flex; align-items: center; gap: 10px; font-weight: 800; word-break: keep-all; }
+      .face {
+        width: 58px;
+        height: 48px;
+        border-radius: 50%;
+        background: var(--pink);
+        position: relative;
+      }
+      .face::before, .face::after {
+        content: "";
+        position: absolute;
+        top: 16px;
+        width: 6px;
+        height: 8px;
+        border-radius: 50%;
+        background: #665874;
+      }
+      .face::before { left: 16px; }
+      .face::after { right: 16px; }
+      footer { margin: 16px 4px 0; font-size: 14px; font-weight: 800; color: #746d90; }
+      @media (min-width: 861px) {
+        .calculator { grid-template-columns: minmax(0, 1.15fr) minmax(320px, 0.85fr); }
+      }
+      @media (max-width: 860px) {
+        header, .calculator, .controls { display: grid; }
+        .languages { justify-content: flex-start; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="stage">
+        <div class="blob one"></div>
+        <div class="blob two"></div>
+        <header>
+          <div>
+            <h1 id="title">Storybook Sums</h1>
+            <p class="subtitle" id="subtitle">Type a sum in English, and I will turn it into maths.</p>
+          </div>
+          <div class="languages" role="group" aria-label="Answer language">
+            <button type="button" data-lang="en" class="active">English</button>
+            <button type="button" data-lang="fr">French</button>
+            <button type="button" data-lang="de">German</button>
+            <button type="button" data-lang="zh-Hant">Traditional Chinese</button>
+          </div>
+        </header>
+        <section class="calculator">
+          <div class="panel entry">
+            <label for="expression" id="prompt">Tell me a calculation</label>
+            <textarea id="expression" spellcheck="false">two squared plus five</textarea>
+            <div class="controls">
+              <button id="solve" type="button">Solve</button>
+              <span id="hint">Try roots, powers, brackets, and percentages.</span>
+            </div>
+            <div class="examples">
+              <button type="button">two squared plus five</button>
+              <button type="button">square root of forty nine minus three</button>
+              <button type="button">half of twenty times three plus four</button>
+              <button type="button">fifteen percent of two hundred</button>
+            </div>
+            <details open>
+              <summary id="guide-title">How to write a sum</summary>
+              <div class="guide">
+                <p id="guide-brackets">Brackets: say “open bracket” before a group and “close bracket” after it. Example: “open bracket three plus four close bracket times two”.</p>
+                <p id="guide-numbers">Numbers: use words or digits, such as “twenty five” or “25”.</p>
+                <p id="guide-operations">Operations: use plus, minus, times, divided by, squared, cubed, and “to the power”.</p>
+                <p id="guide-more">Also supported: square root of, half of, one third, quarter of, and percent of.</p>
+              </div>
+            </details>
+          </div>
+          <div class="panel answer-card" aria-live="polite">
+            <div class="numeric" id="numeric">9</div>
+            <h2 id="result-label">The maths</h2>
+            <div class="notation" id="notation">2² + 5</div>
+            <p class="plain" id="plain">The answer is nine.</p>
+            <button id="listen" type="button">Listen</button>
+            <div class="mascot"><div class="face" aria-hidden="true"></div><span id="mascot">Ready to count!</span></div>
+          </div>
+        </section>
+      </div>
+      <footer id="footnote">Expressions are entered in English. Choose a language for the answer.</footer>
+    </main>
+    <script>
+      const UNITS = {
+        zero: 0, one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9,
+        ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16,
+        seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50,
+        sixty: 60, seventy: 70, eighty: 80, ninety: 90,
+      };
+      const SCALES = { hundred: 100, thousand: 1000, million: 1_000_000, billion: 1_000_000_000, trillion: 1_000_000_000_000 };
+      const PHRASES = [
+        ["square root of", "SQRT"], ["square root", "SQRT"], ["percent of", "PERCENT_OF"], ["percent", "PERCENT"],
+        ["divided by", "/"], ["divided into", "DIVIDED_INTO"], ["multiplied by", "*"], ["to the power of", "^"], ["to the power", "^"],
+        ["open bracket", "("], ["close bracket", ")"], ["open parenthesis", "("], ["close parenthesis", ")"],
+        ["squared", "SQUARED"], ["cubed", "CUBED"], ["times", "*"], ["plus", "+"], ["minus", "-"], ["over", "/"],
+        ["add", "+"], ["subtract", "-"], ["multiply", "*"], ["divide", "/"], ["mod", "%"], ["modulo", "%"],
+        ["one half", "ONE_HALF"], ["one third", "ONE_THIRD"], ["one quarter", "ONE_QUARTER"], ["one fourth", "ONE_FOURTH"],
+        ["halves", "HALVES"], ["thirds", "THIRDS"], ["quarters", "QUARTERS"], ["fourths", "FOURTHS"],
+        ["half", "HALF"], ["third", "THIRD"], ["quarter", "QUARTER"], ["fourth", "FOURTH"], ["pi", "PI"], ["of", "OF"], ["and", "+"],
+      ].sort((a, b) => b[0].length - a[0].length);
+      const COPY = {
+        en: {
+          title: "Storybook Sums", subtitle: "Type a sum in English, and I will turn it into maths.",
+          prompt: "Tell me a calculation", solve: "Solve", hint: "Try roots, powers, brackets, and percentages.",
+          result: "The maths", listen: "Listen", ready: "Ready to count!", footnote: "Expressions are entered in English. Choose a language for the answer.",
+          answer: (n) => `The answer is ${n}.`, empty: "Please type a calculation first.", invalid: "I could not understand that expression.",
+          guideTitle: "How to write a sum",
+          guideBrackets: "Brackets: say “open bracket” before a group and “close bracket” after it. Example: “open bracket three plus four close bracket times two”.",
+          guideNumbers: "Numbers: use words or digits, such as “twenty five” or “25”.",
+          guideOperations: "Operations: use plus, minus, times, divided by, squared, cubed, and “to the power”.",
+          guideMore: "Also supported: square root of, half of, one third, quarter of, and percent of.",
+        },
+        fr: {
+          title: "Sommes de conte", subtitle: "Écrivez un calcul en anglais, et je le transformerai en maths.",
+          prompt: "Dites-moi un calcul", solve: "Calculer", hint: "Essayez racines, puissances, parenthèses et pourcentages.",
+          result: "Les maths", listen: "Écouter", ready: "Prêt à compter !", footnote: "Les expressions sont saisies en anglais. Choisissez la langue de la réponse.",
+          answer: (n) => `La réponse est ${n}.`, empty: "Veuillez d'abord écrire un calcul.", invalid: "Je n'ai pas compris cette expression.",
+          guideTitle: "Comment écrire un calcul",
+          guideBrackets: "Parenthèses : dites “open bracket” avant un groupe et “close bracket” après. Exemple : “open bracket three plus four close bracket times two”.",
+          guideNumbers: "Nombres : utilisez des mots ou des chiffres, comme “twenty five” ou “25”.",
+          guideOperations: "Opérations : utilisez plus, minus, times, divided by, squared, cubed et “to the power”.",
+          guideMore: "Également pris en charge : square root of, half of, one third, quarter of et percent of.",
+        },
+        de: {
+          title: "Märchen-Rechnen", subtitle: "Schreibe eine Rechnung auf Englisch, und ich verwandle sie in Mathe.",
+          prompt: "Nenn mir eine Rechnung", solve: "Rechnen", hint: "Probiere Wurzeln, Potenzen, Klammern und Prozente.",
+          result: "Die Mathe", listen: "Anhören", ready: "Bereit zum Zählen!", footnote: "Rechnungen werden auf Englisch eingegeben. Wähle die Sprache für die Antwort.",
+          answer: (n) => `Die Antwort ist ${n}.`, empty: "Bitte gib zuerst eine Rechnung ein.", invalid: "Ich habe diesen Ausdruck nicht verstanden.",
+          guideTitle: "So schreibst du eine Rechnung",
+          guideBrackets: "Klammern: Sage “open bracket” vor einer Gruppe und “close bracket” danach. Beispiel: “open bracket three plus four close bracket times two”.",
+          guideNumbers: "Zahlen: Verwende Wörter oder Ziffern, zum Beispiel “twenty five” oder “25”.",
+          guideOperations: "Rechenarten: plus, minus, times, divided by, squared, cubed und “to the power”.",
+          guideMore: "Außerdem möglich: square root of, half of, one third, quarter of und percent of.",
+        },
+        "zh-Hant": {
+          title: "故事算術", subtitle: "請用英文輸入算式，我會把它變成數學符號。",
+          prompt: "告訴我一個計算", solve: "計算", hint: "可以試試根號、次方、括號和百分比。",
+          result: "數學式", listen: "朗讀", ready: "準備好數數了！", footnote: "算式請用英文輸入，答案語言可以自由選擇。",
+          answer: (n) => `答案是${n}。`, empty: "請先輸入一個計算。", invalid: "我看不懂這個算式。",
+          guideTitle: "如何書寫算式",
+          guideBrackets: "括號：在一組數字前說 “open bracket”，在其後說 “close bracket”。例如：“open bracket three plus four close bracket times two”。",
+          guideNumbers: "數字：可用英文單字或數字，例如 “twenty five” 或 “25”。",
+          guideOperations: "運算：使用 plus、minus、times、divided by、squared、cubed，以及 “to the power”。",
+          guideMore: "也支援：square root of、half of、one third、quarter of 和 percent of。",
+        },
+      };
+      const EN_SMALL = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen"];
+      const EN_TENS = ["", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety"];
+      const FR_SMALL = ["zéro", "un", "deux", "trois", "quatre", "cinq", "six", "sept", "huit", "neuf", "dix", "onze", "douze", "treize", "quatorze", "quinze", "seize", "dix-sept", "dix-huit", "dix-neuf"];
+      const FR_TENS = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
 
-<header class="top">
-  <button class="logo" id="goHome" aria-label="Home">
-    <svg viewBox="0 0 64 64" width="38" height="38" aria-hidden="true"><ellipse cx="30" cy="34" rx="22" ry="15" fill="#ff8fa3"/><path d="M48 34 L62 22 L60 34 L62 46Z" fill="#ff6b87"/><circle cx="20" cy="30" r="5" fill="#fff"/><circle cx="19" cy="30" r="2.6" fill="#16355c"/><path d="M26 41q5 3 10 0" stroke="#c8405e" stroke-width="2" fill="none" stroke-linecap="round"/><circle cx="30" cy="38" r="3" fill="#ffb3c0" opacity=".7"/></svg>
-    <span>Drillion</span>
-  </button>
-  <nav>
-    <button data-nav="home">Dive</button>
-    <button data-nav="topics">My topics</button>
-    <button data-nav="guide">How it scores</button>
-  </nav>
-  <div class="best" id="bestBadge" title="Your deepest dive">🏅 <b id="bestVal">0</b> m</div>
-</header>
+      const state = { lang: "en", last: null };
+      const VOICES = { en: ["en-GB", "en-US"], fr: ["fr-FR", "fr-CA"], de: ["de-DE", "de-AT", "de-CH"], "zh-Hant": ["zh-TW", "zh-HK"] };
+      const DE_SMALL = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"];
+      const DE_TENS = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
+      const expression = document.querySelector("#expression");
+      const numeric = document.querySelector("#numeric");
+      const notation = document.querySelector("#notation");
+      const plain = document.querySelector("#plain");
 
-<main id="app"></main>
+      document.querySelector(".languages").addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        state.lang = button.dataset.lang;
+        document.querySelectorAll(".languages button").forEach((item) => item.classList.toggle("active", item === button));
+        document.documentElement.lang = state.lang === "zh-Hant" ? "zh-Hant" : state.lang;
+        applyLanguage();
+        if (state.last) render(state.last, true); else renderText(COPY[state.lang].ready, false);
+      });
+      document.querySelector(".examples").addEventListener("click", (event) => {
+        const button = event.target.closest("button");
+        if (!button) return;
+        expression.value = button.textContent;
+        solve();
+      });
+      document.querySelector("#solve").addEventListener("click", solve);
+      document.querySelector("#listen").addEventListener("click", () => speak(plain.textContent));
+      expression.addEventListener("keydown", (event) => {
+        if (event.key === "Enter" && !event.shiftKey) { event.preventDefault(); solve(); }
+      });
 
-<script src="engine.js"></script>
-<script src="topics.js"></script>
-<script src="packs.js"></script>
-<script src="share.js"></script>
-<script src="app.js"></script>
-<script src="game.js"></script>
-<script>A.init();</script>
-</body>
+      function applyLanguage() {
+        const copy = COPY[state.lang];
+        for (const [id, key] of [["title", "title"], ["subtitle", "subtitle"], ["prompt", "prompt"], ["solve", "solve"], ["hint", "hint"], ["listen", "listen"], ["guide-title", "guideTitle"], ["guide-brackets", "guideBrackets"], ["guide-numbers", "guideNumbers"], ["guide-operations", "guideOperations"], ["guide-more", "guideMore"], ["result-label", "result"], ["footnote", "footnote"]]) {
+          document.querySelector(`#${id}`).textContent = copy[key];
+        }
+        if (!state.last) document.querySelector("#mascot").textContent = copy.ready;
+      }
+      function solve() {
+        const source = expression.value.trim();
+        if (!source) return renderText(COPY[state.lang].empty, true, true);
+        try {
+          const tokens = tokenize(source);
+          const tree = new Parser(tokens).parse();
+          const value = evaluate(tree);
+          if (!Number.isFinite(value)) throw new Error("bad");
+          state.last = { notation: formatTree(tree), value };
+          render(state.last, true);
+        } catch {
+          state.last = null;
+          numeric.textContent = "?";
+          notation.textContent = "?";
+          renderText(COPY[state.lang].invalid, true, true);
+        }
+      }
+      function render(result, shouldSpeak = false) {
+        numeric.textContent = formatAnswer(result.value);
+        notation.textContent = result.notation;
+        plain.classList.remove("error");
+        plain.textContent = COPY[state.lang].answer(spellNumber(result.value, state.lang));
+        document.querySelector("#mascot").textContent = COPY[state.lang].ready;
+        if (shouldSpeak) speak(plain.textContent);
+      }
+      function renderText(message, isError, shouldSpeak = false) {
+        plain.textContent = message;
+        plain.classList.toggle("error", isError);
+        if (shouldSpeak) speak(message);
+      }
+      function speak(text) {
+        if (!("speechSynthesis" in window) || !text) return;
+        try {
+          const voices = speechSynthesis.getVoices();
+          const preferred = VOICES[state.lang];
+          const voice = preferred.map((locale) => voices.find((item) => item.lang.toLowerCase() === locale.toLowerCase())).find(Boolean)
+            || voices.find((item) => item.lang.toLowerCase().startsWith(preferred[0].slice(0, 2).toLowerCase()));
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = voice?.lang || preferred[0];
+          utterance.voice = voice;
+          utterance.rate = state.lang === "zh-Hant" ? 0.9 : 0.95;
+          speechSynthesis.cancel();
+          speechSynthesis.speak(utterance);
+        } catch {}
+      }
+      if ("speechSynthesis" in window) speechSynthesis.addEventListener("voiceschanged", () => speechSynthesis.getVoices());
+      function tokenize(input) {
+        let text = ` ${input.toLowerCase().replace(/[.,!?]/g, " ").replace(/\s+/g, " ")} `;
+        text = text.replace(/[()]/g, (char) => ` ${char} `).replace(/(\d)\s+(\d)/g, "$1$2");
+        const tokens = [];
+        while (text.trim()) {
+          text = text.trimStart();
+          const phrase = PHRASES.find(([name]) => text.startsWith(`${name} `) || text === name);
+          if (phrase) { tokens.push(phrase[1]); text = text.slice(phrase[0].length); continue; }
+          const match = text.match(/^(\d+(?:\.\d+)?|[a-z-]+|\S)/);
+          if (!match) break;
+          tokens.push(match[1]);
+          text = text.slice(match[1].length);
+        }
+        return foldNumberWords(tokens);
+      }
+      function foldNumberWords(tokens) {
+        const output = [];
+        for (let index = 0; index < tokens.length; index += 1) {
+          if (!isNumberWord(tokens[index])) { output.push(tokens[index]); continue; }
+          let total = 0, current = 0;
+          while (index < tokens.length && isNumberWord(tokens[index])) {
+            const word = tokens[index];
+            if (UNITS[word] !== undefined) current += UNITS[word];
+            else if (word === "hundred") current = (current || 1) * 100;
+            else { current = (current || 1) * SCALES[word]; total += current; current = 0; }
+            index += 1;
+          }
+          output.push(String(total + current));
+          index -= 1;
+        }
+        return output;
+      }
+      function isNumberWord(token) { return UNITS[token] !== undefined || SCALES[token] !== undefined; }
+      const FRACTIONS = { HALF: [2, false], HALVES: [2, true], ONE_HALF: [2, false], THIRD: [3, false], THIRDS: [3, true], ONE_THIRD: [3, false], QUARTER: [4, false], QUARTERS: [4, true], ONE_QUARTER: [4, false], FOURTH: [4, false], FOURTHS: [4, true], ONE_FOURTH: [4, false] };
+      function fraction(token) {
+        const [denominator, plural] = FRACTIONS[token];
+        return token.startsWith("ONE_") || plural ? ["1", "/", String(denominator)] : ["1", "/", String(denominator), "*"];
+      }
+
+      class Parser {
+        constructor(tokens) { this.tokens = this.arrange(tokens); this.index = 0; }
+        parse() { const node = this.expression(); if (this.peek()) throw new Error("extra"); return node; }
+        arrange(tokens) {
+          const output = [];
+          tokens.forEach((token, index) => {
+            const previous = output.at(-1);
+            if (token === "OF" && (previous === ")" || previous === "SQUARED" || previous === "CUBED" || isValue(previous))) output.push("*");
+            else if (FRACTIONS[token]) {
+              if (isValue(previous) || previous === ")") output.push("*");
+              output.push(...fraction(token));
+            } else if (token === "PERCENT_OF") output.push("PERCENT", "*");
+            else if (token === "SQRT" && isValue(previous)) output.push("*", token);
+            else output.push(token);
+          });
+          return output.filter((token) => token !== "OF").flatMap((token, index, list) => token === "1" && index > 0 && isValue(list[index - 1]) && list[index + 1] === "/" ? [] : token);
+        }
+        expression() { return this.binary(this.term.bind(this), ["+", "-"]); }
+        term() { return this.binary(this.power.bind(this), ["*", "/", "%", "DIVIDED_INTO"]); }
+        power() {
+          let node = this.unary();
+          if (this.peek() === "^") { this.next(); node = { type: "^", left: node, right: this.power() }; }
+          return node;
+        }
+        unary() {
+          if (this.match("-")) return { type: "neg", value: this.unary() };
+          if (this.match("SQRT")) return { type: "sqrt", value: this.unary() };
+          return this.postfix();
+        }
+        postfix() {
+          let node = this.primary();
+          while (true) {
+            if (this.match("SQUARED")) node = { type: "^", left: node, right: { type: "num", value: 2 } };
+            else if (this.match("CUBED")) node = { type: "^", left: node, right: { type: "num", value: 3 } };
+            else if (this.match("PERCENT")) node = { type: "/", left: node, right: { type: "num", value: 100 } };
+            else break;
+          }
+          return node;
+        }
+        primary() {
+          if (this.match("(")) { const node = this.expression(); if (!this.match(")")) throw new Error("paren"); return node; }
+          if (this.match("PI")) return { type: "num", value: Math.PI };
+          const token = this.next();
+          if (isValue(token)) return { type: "num", value: Number(token) };
+          throw new Error("primary");
+        }
+        binary(operand, operators) {
+          let node = operand();
+          while (operators.includes(this.peek())) {
+            const operator = this.next();
+            const right = operand();
+            node = operator === "DIVIDED_INTO" ? { type: "/", left: right, right: node } : { type: operator, left: node, right };
+          }
+          return node;
+        }
+        match(expected) { if (this.peek() !== expected) return false; this.next(); return true; }
+        peek() { return this.tokens[this.index]; }
+        next() { return this.tokens[this.index++]; }
+      }
+      function consumeImplicit(tokens, index) {
+        const next = tokens[index + 1];
+        if (next === "(" || next === "SQRT" || next === "HALF" || next === "QUARTER" || isValue(next)) return [];
+        return ["MISSING"];
+      }
+      function isValue(token) { return /^-?\d+(?:\.\d+)?$/.test(token || ""); }
+      function evaluate(node) {
+        if (node.type === "num") return node.value;
+        if (node.type === "neg") return -evaluate(node.value);
+        if (node.type === "sqrt") return Math.sqrt(evaluate(node.value));
+        const left = evaluate(node.left), right = evaluate(node.right);
+        if (node.type === "+") return left + right;
+        if (node.type === "-") return left - right;
+        if (node.type === "*") return left * right;
+        if (node.type === "/") return left / right;
+        if (node.type === "%") return left % right;
+        if (node.type === "^") return left ** right;
+        throw new Error("operator");
+      }
+      function formatTree(node) { return format(node, 0); }
+      function format(node, parent) {
+        if (node.type === "num") return formatLiteral(node.value);
+        if (node.type === "neg") return `-${format(node.value, 4)}`;
+        if (node.type === "sqrt") return `√${format(node.value, 4)}`;
+        if (node.type === "^" && node.right.type === "num" && [2, 3].includes(node.right.value)) {
+          return `${format(node.left, 4)}${node.right.value === 2 ? "²" : "³"}`;
+        }
+        const precedence = { "+": 1, "-": 1, "*": 2, "/": 2, "%": 2, "^": 3 }[node.type];
+        const symbol = { "+": " + ", "-": " − ", "*": " × ", "/": " ÷ ", "%": " mod ", "^": "^" }[node.type];
+        const text = `${format(node.left, precedence)}${symbol}${format(node.right, precedence + 1)}`;
+        return parent > precedence ? `(${text})` : text;
+      }
+      function formatAnswer(value) {
+        const rounded = Math.round(value * 1e10) / 1e10;
+        return Number.isInteger(rounded) ? String(rounded) : rounded.toLocaleString("en-US", { maximumFractionDigits: 10 });
+      }
+      function formatLiteral(value) {
+        if (Math.abs(value - Math.PI) < 1e-12) return "π";
+        const rounded = Math.round(value * 1e10) / 1e10;
+        return Number.isInteger(rounded) ? String(rounded) : String(rounded);
+      }
+      function spellNumber(value, lang) {
+        const rounded = Math.round(value * 1e10) / 1e10;
+        if (!Number.isFinite(rounded)) return COPY[lang].invalid;
+        if (Object.is(rounded, -0) || rounded === 0) return zero(lang);
+        const sign = rounded < 0 ? negative(lang) : "";
+        const absolute = Math.abs(rounded);
+        const [whole, fraction = ""] = String(absolute).split(".");
+        const words = integerWords(BigInt(whole), lang);
+        if (!fraction) return `${sign}${words}`;
+        return `${sign}${words}${point(lang)}${fraction.split("").map((digit) => digitWord(Number(digit), lang)).join(lang === "zh-Hant" ? "" : " ")}`;
+      }
+      function integerWords(value, lang) {
+        if (lang === "zh-Hant") return chinese(value);
+        if (lang === "de") return germanWords(value);
+        if (value === 0n) return zero(lang);
+        const scales = lang === "fr"
+          ? ["", "mille", "million", "milliard", "billion"]
+          : ["", "thousand", "million", "billion", "trillion"];
+        const parts = [];
+        let scale = 0;
+        while (value > 0n) {
+          const chunk = Number(value % 1000n);
+          if (chunk) {
+            const words = lang === "fr" ? frenchChunk(chunk) : englishChunk(chunk);
+            const label = scales[scale];
+            if (lang === "fr" && label === "mille" && chunk === 1) parts.unshift("mille");
+            else if (label) parts.unshift(`${words} ${label}${lang === "fr" && chunk > 1 && scale > 1 ? "s" : ""}`.trim());
+            else parts.unshift(words);
+          }
+          value /= 1000n;
+          scale += 1;
+        }
+        return parts.join(" ");
+      }
+      function englishChunk(number) {
+        const parts = [];
+        if (number >= 100) { parts.push(`${EN_SMALL[Math.floor(number / 100)]} hundred`); number %= 100; }
+        if (number >= 20) parts.push(`${EN_TENS[Math.floor(number / 10)]}${number % 10 ? `-${EN_SMALL[number % 10]}` : ""}`);
+        else if (number) parts.push(EN_SMALL[number]);
+        return parts.join(" ");
+      }
+      function frenchChunk(number) {
+        if (number < 17) return FR_SMALL[number];
+        if (number < 20) return `dix-${FR_SMALL[number - 10]}`;
+        if (number < 70) return frenchTens(Math.floor(number / 10), number % 10);
+        if (number < 80) return frenchTens(6, number - 60);
+        if (number === 80) return "quatre-vingts";
+        return frenchTens(8, number - 80);
+      }
+      function frenchTens(ten, unit) {
+        const base = FR_TENS[ten];
+        if (!unit) return base;
+        if (unit === 1 && ten < 7) return `${base} et un`;
+        const ending = unit < 17 ? FR_SMALL[unit] : frenchChunk(unit);
+        return `${base}-${ending}`;
+      }
+      function germanChunk(number, final) {
+        const one = final ? "eins" : "ein";
+        let text = "";
+        if (number >= 100) { text = `${Math.floor(number / 100) === 1 ? "ein" : DE_SMALL[Math.floor(number / 100)]}hundert`; number %= 100; }
+        if (number === 0) return text;
+        if (number === 1) return text + one;
+        if (number < 20) return text + DE_SMALL[number];
+        const unit = number % 10;
+        const tens = DE_TENS[Math.floor(number / 10)];
+        return text + (unit ? `${unit === 1 ? "ein" : DE_SMALL[unit]}und${tens}` : tens);
+      }
+      function germanWords(value) {
+        if (value === 0n) return "null";
+        const names = [null, null, ["Million", "Millionen"], ["Milliarde", "Milliarden"], ["Billion", "Billionen"]];
+        const spaced = [];
+        let small = "", scale = 0;
+        while (value > 0n) {
+          const chunk = Number(value % 1000n);
+          if (chunk) {
+            if (scale === 0) small = germanChunk(chunk, true);
+            else if (scale === 1) small = `${germanChunk(chunk, false)}tausend${small}`;
+            else spaced.unshift(chunk === 1 ? `eine ${names[scale][0]}` : `${germanChunk(chunk, false)} ${names[scale][1]}`);
+          }
+          value /= 1000n;
+          scale += 1;
+        }
+        if (small) spaced.push(small);
+        return spaced.join(" ");
+      }
+      function chinese(value) {
+        const digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
+        const units = ["", "十", "百", "千"];
+        const groups = ["", "萬", "億", "兆"];
+        if (value === 0n) return "零";
+        const chunks = [];
+        while (value > 0n) { chunks.push(Number(value % 10000n)); value /= 10000n; }
+        let text = "";
+        for (let index = chunks.length - 1; index >= 0; index -= 1) {
+          const chunk = chunks[index];
+          if (!chunk) { if (!text.endsWith("零")) text += "零"; continue; }
+          let part = "", zeroPending = false;
+          for (let place = 3; place >= 0; place -= 1) {
+            const digit = Math.floor(chunk / 10 ** place) % 10;
+            if (!digit) { zeroPending = part.length > 0; continue; }
+            if (zeroPending) { part += "零"; zeroPending = false; }
+            part += `${place === 1 && digit === 1 && part === "" && index === chunks.length - 1 ? "" : digits[digit]}${units[place]}`;
+          }
+          text += `${part}${groups[index]}`;
+        }
+        return text.replace(/零+/g, "零").replace(/零$/g, "");
+      }
+      function digitWord(digit, lang) { return lang === "fr" ? FR_SMALL[digit] : lang === "de" ? DE_SMALL[digit] : lang === "zh-Hant" ? ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"][digit] : EN_SMALL[digit]; }
+      const zero = (lang) => ({ fr: "zéro", de: "null", "zh-Hant": "零" })[lang] || "zero";
+      const negative = (lang) => ({ fr: "moins ", de: "minus ", "zh-Hant": "負" })[lang] || "negative ";
+      const point = (lang) => ({ fr: " virgule ", de: " Komma ", "zh-Hant": "點" })[lang] || " point ";
+      solve();
+    </script>
+  </body>
 </html>
