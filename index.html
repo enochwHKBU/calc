@@ -25,7 +25,11 @@
         place-items: center;
         color: var(--ink);
         font-family: "Nunito", sans-serif;
-        background: url("doraFly.jpg") center / cover no-repeat;
+        background:
+          radial-gradient(circle at 12% 18%, #fff7c8 0 42px, transparent 43px),
+          radial-gradient(circle at 88% 14%, #d8f8ff 0 58px, transparent 59px),
+          radial-gradient(circle at 82% 82%, #ffe0ea 0 72px, transparent 73px),
+          linear-gradient(145deg, #f8fbff, #fff6fb 48%, #f3fff8);
       }
       main {
         width: min(880px, calc(100% - 28px));
@@ -203,6 +207,7 @@
           <div class="languages" role="group" aria-label="Answer language">
             <button type="button" data-lang="en" class="active">English</button>
             <button type="button" data-lang="fr">French</button>
+            <button type="button" data-lang="de">German</button>
             <button type="button" data-lang="zh-Hant">Traditional Chinese</button>
           </div>
         </header>
@@ -283,6 +288,17 @@
           guideOperations: "Opérations : utilisez plus, minus, times, divided by, squared, cubed et “to the power”.",
           guideMore: "Également pris en charge : square root of, half of, one third, quarter of et percent of.",
         },
+        de: {
+          title: "Märchen-Rechnen", subtitle: "Schreibe eine Rechnung auf Englisch, und ich verwandle sie in Mathe.",
+          prompt: "Nenn mir eine Rechnung", solve: "Rechnen", hint: "Probiere Wurzeln, Potenzen, Klammern und Prozente.",
+          result: "Die Mathe", listen: "Anhören", ready: "Bereit zum Zählen!", footnote: "Rechnungen werden auf Englisch eingegeben. Wähle die Sprache für die Antwort.",
+          answer: (n) => `Die Antwort ist ${n}.`, empty: "Bitte gib zuerst eine Rechnung ein.", invalid: "Ich habe diesen Ausdruck nicht verstanden.",
+          guideTitle: "So schreibst du eine Rechnung",
+          guideBrackets: "Klammern: Sage “open bracket” vor einer Gruppe und “close bracket” danach. Beispiel: “open bracket three plus four close bracket times two”.",
+          guideNumbers: "Zahlen: Verwende Wörter oder Ziffern, zum Beispiel “twenty five” oder “25”.",
+          guideOperations: "Rechenarten: plus, minus, times, divided by, squared, cubed und “to the power”.",
+          guideMore: "Außerdem möglich: square root of, half of, one third, quarter of und percent of.",
+        },
         "zh-Hant": {
           title: "故事算術", subtitle: "請用英文輸入算式，我會把它變成數學符號。",
           prompt: "告訴我一個計算", solve: "計算", hint: "可以試試根號、次方、括號和百分比。",
@@ -301,7 +317,9 @@
       const FR_TENS = ["", "", "vingt", "trente", "quarante", "cinquante", "soixante", "soixante", "quatre-vingt", "quatre-vingt"];
 
       const state = { lang: "en", last: null };
-      const VOICES = { en: ["en-GB", "en-US"], fr: ["fr-FR", "fr-CA"], "zh-Hant": ["zh-TW", "zh-HK"] };
+      const VOICES = { en: ["en-GB", "en-US"], fr: ["fr-FR", "fr-CA"], de: ["de-DE", "de-AT", "de-CH"], "zh-Hant": ["zh-TW", "zh-HK"] };
+      const DE_SMALL = ["null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn", "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn"];
+      const DE_TENS = ["", "", "zwanzig", "dreißig", "vierzig", "fünfzig", "sechzig", "siebzig", "achtzig", "neunzig"];
       const expression = document.querySelector("#expression");
       const numeric = document.querySelector("#numeric");
       const notation = document.querySelector("#notation");
@@ -533,6 +551,7 @@
       }
       function integerWords(value, lang) {
         if (lang === "zh-Hant") return chinese(value);
+        if (lang === "de") return germanWords(value);
         if (value === 0n) return zero(lang);
         const scales = lang === "fr"
           ? ["", "mille", "million", "milliard", "billion"]
@@ -575,6 +594,35 @@
         const ending = unit < 17 ? FR_SMALL[unit] : frenchChunk(unit);
         return `${base}-${ending}`;
       }
+      function germanChunk(number, final) {
+        const one = final ? "eins" : "ein";
+        let text = "";
+        if (number >= 100) { text = `${Math.floor(number / 100) === 1 ? "ein" : DE_SMALL[Math.floor(number / 100)]}hundert`; number %= 100; }
+        if (number === 0) return text;
+        if (number === 1) return text + one;
+        if (number < 20) return text + DE_SMALL[number];
+        const unit = number % 10;
+        const tens = DE_TENS[Math.floor(number / 10)];
+        return text + (unit ? `${unit === 1 ? "ein" : DE_SMALL[unit]}und${tens}` : tens);
+      }
+      function germanWords(value) {
+        if (value === 0n) return "null";
+        const names = [null, null, ["Million", "Millionen"], ["Milliarde", "Milliarden"], ["Billion", "Billionen"]];
+        const spaced = [];
+        let small = "", scale = 0;
+        while (value > 0n) {
+          const chunk = Number(value % 1000n);
+          if (chunk) {
+            if (scale === 0) small = germanChunk(chunk, true);
+            else if (scale === 1) small = `${germanChunk(chunk, false)}tausend${small}`;
+            else spaced.unshift(chunk === 1 ? `eine ${names[scale][0]}` : `${germanChunk(chunk, false)} ${names[scale][1]}`);
+          }
+          value /= 1000n;
+          scale += 1;
+        }
+        if (small) spaced.push(small);
+        return spaced.join(" ");
+      }
       function chinese(value) {
         const digits = ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"];
         const units = ["", "十", "百", "千"];
@@ -597,10 +645,10 @@
         }
         return text.replace(/零+/g, "零").replace(/零$/g, "");
       }
-      function digitWord(digit, lang) { return lang === "fr" ? FR_SMALL[digit] : lang === "zh-Hant" ? ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"][digit] : EN_SMALL[digit]; }
-      const zero = (lang) => (lang === "fr" ? "zéro" : lang === "zh-Hant" ? "零" : "zero");
-      const negative = (lang) => (lang === "fr" ? "moins " : lang === "zh-Hant" ? "負" : "negative ");
-      const point = (lang) => (lang === "fr" ? " virgule " : lang === "zh-Hant" ? "點" : " point ");
+      function digitWord(digit, lang) { return lang === "fr" ? FR_SMALL[digit] : lang === "de" ? DE_SMALL[digit] : lang === "zh-Hant" ? ["零", "一", "二", "三", "四", "五", "六", "七", "八", "九"][digit] : EN_SMALL[digit]; }
+      const zero = (lang) => ({ fr: "zéro", de: "null", "zh-Hant": "零" })[lang] || "zero";
+      const negative = (lang) => ({ fr: "moins ", de: "minus ", "zh-Hant": "負" })[lang] || "negative ";
+      const point = (lang) => ({ fr: " virgule ", de: " Komma ", "zh-Hant": "點" })[lang] || " point ";
       solve();
     </script>
   </body>
